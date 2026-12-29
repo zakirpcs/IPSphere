@@ -188,6 +188,17 @@ def _message(found: list[dict], scan: str | None) -> str:
     return text if len(text) <= 1900 else text[:1897] + "…"   # Discord's limit is 2,000
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A webhook must answer itself: a redirect could point the request (and the
+    alert data) at another host or an internal address, so it counts as a failure."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, f"redirect to {newurl} refused", headers, fp)
+
+
+_opener = urllib.request.build_opener(_NoRedirect)
+
+
 def _post(url: str, found: list[dict], scan: str | None) -> None:
     text = _message(found, scan)
     # "text" for Slack / Mattermost / Google Chat, "content" for Discord, "alerts" for scripts.
@@ -195,7 +206,7 @@ def _post(url: str, found: list[dict], scan: str | None) -> None:
                        "alerts": [{**a, "kind_label": KINDS[a["kind"]]} for a in found]}).encode()
     req = urllib.request.Request(url, data=body, method="POST",
                                  headers={"Content-Type": "application/json", "User-Agent": "IPSphere"})
-    with urllib.request.urlopen(req, timeout=WEBHOOK_TIMEOUT) as res:
+    with _opener.open(req, timeout=WEBHOOK_TIMEOUT) as res:
         res.read(1024)
 
 
@@ -205,7 +216,8 @@ def _deliver(url: str, found: list[dict], scan: str | None, log_failure: bool = 
     try:
         _post(url, found, scan)
     except urllib.error.HTTPError as e:
-        error = f"The webhook answered HTTP {e.code}"
+        error = (f"The webhook redirected (HTTP {e.code}); use the final address instead"
+                 if 300 <= e.code < 400 else f"The webhook answered HTTP {e.code}")
     except (urllib.error.URLError, OSError, ValueError) as e:
         error = f"Couldn't reach the webhook: {getattr(e, 'reason', e)}"
     with pool.connection() as conn:

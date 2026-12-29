@@ -69,7 +69,8 @@ API docs (Swagger, sign-in required): https://localhost:8443/api/docs
 
 Sign in as `admin` with the `ADMIN_PASSWORD` from `.env`. If it's empty, a
 temporary password is written to `docker compose logs backend`. You're asked to
-choose a new one at first sign-in.
+choose a new one at first sign-in. `ADMIN_PASSWORD` is only read when there are
+no users yet, so empty it in `.env` once you've signed in.
 
 ### HTTPS
 
@@ -460,8 +461,10 @@ used a custom port list count as opened.
     reachable from the Docker host, and an account in the target's local
     Administrators group (`CORP\user` or `user@corp.local`).
   * Authentication is NTLM, which encrypts the session even over HTTP.
-    Kerberos/CredSSP aren't configured, and the HTTPS certificate isn't
-    verified.
+    Kerberos/CredSSP aren't configured. The HTTPS certificate isn't verified
+    by default, since WinRM listeners usually have self-signed ones; set
+    `WINRM_VERIFY_CERT=true` in `.env` when yours are signed by a CA the
+    backend trusts.
   * Windows Server 2012 / Windows 8 or later (PowerShell 3+).
   * The OpenSSH option needs the Windows OpenSSH Server feature.
 * Windows dynamic RPC ports (49152–65535) are ignored when recording inbound

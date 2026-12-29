@@ -20,6 +20,7 @@ import hashlib
 import io
 import ipaddress
 import json
+import os
 import re
 import shlex
 
@@ -29,6 +30,9 @@ import winrm
 from .services import lookup
 
 CONNECT_TIMEOUT = 10
+# WinRM over HTTPS (port 5986): check the server's certificate against the
+# system CAs. Off by default, as WinRM listeners usually have self-signed ones.
+WINRM_VERIFY_CERT = os.getenv("WINRM_VERIFY_CERT", "false").lower() == "true"
 # Windows' dynamic port range: RPC endpoints there are noise, not services.
 WINDOWS_DYNAMIC_PORTS = range(49152, 65536)
 # Names we are willing to pass back to the remote host for resolution.
@@ -206,7 +210,7 @@ class _WinRM:
         # NTLM encrypts the payload even over HTTP, which default WinRM requires.
         self.session = winrm.Session(
             self.target, auth=(username, password), transport="ntlm",
-            server_cert_validation="ignore",
+            server_cert_validation="validate" if WINRM_VERIFY_CERT else "ignore",
             read_timeout_sec=60, operation_timeout_sec=50,
         )
 

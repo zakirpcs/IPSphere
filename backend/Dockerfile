@@ -12,8 +12,13 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir -r requirements.txt
+# pip and setuptools are only needed to install the libraries, not to run the
+# app: removed afterwards, so the image can't install anything and carries none
+# of their advisories.
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip uninstall -y setuptools \
+    && rm -f /usr/local/lib/python3.12/site-packages/distutils-precedence.pth \
+    && python -m pip uninstall -y pip
 COPY app ./app
 
 USER ipsphere

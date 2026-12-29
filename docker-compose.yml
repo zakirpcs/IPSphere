@@ -24,6 +24,7 @@ services:
       SCAN_TCP_TIMEOUT: ${SCAN_TCP_TIMEOUT:-1.0}
       SCAN_MAX_RUNNING: ${SCAN_MAX_RUNNING:-4}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      WINRM_VERIFY_CERT: ${WINRM_VERIFY_CERT:-false}   # true: check WinRM HTTPS certificates (CA-signed listeners)
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}      # empty: a temporary one is written to the backend log
       COOKIE_SECURE: ${COOKIE_SECURE:-true}    # the frontend serves HTTPS; false only behind a plain-HTTP setup
       SESSION_HOURS: ${SESSION_HOURS:-8}
