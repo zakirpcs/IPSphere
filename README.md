@@ -1,8 +1,28 @@
 # IPSphere – IP inventory & service dependency map
 
-Scan an IP range, save the active IPs to an inventory, and record which server
-uses which other servers (NTP, DNS, database, LDAP, …). Each server gets a
-flow diagram:
+Self-hosted IP address management for internal networks. IPSphere scans your
+IPv4 ranges, keeps an inventory of every host with its owner, MAC address and
+open services, maps which servers depend on which (NTP, DNS, databases, LDAP,
+…), and alerts you when something on the network changes. It runs with Docker
+Compose: FastAPI and PostgreSQL behind an nginx frontend served over HTTPS.
+
+**Features**
+
+* **Network scanning**: ping, TCP and UDP (DNS/NTP) scans of ranges and blocks,
+  on demand or on a schedule, with MAC addresses from the server's ARP table
+* **Inventory**: hosts with owner, role, environment, OS and MAC; CSV import
+  and export, bulk edit, saved filters and global search (Ctrl K)
+* **IP blocks**: used and free addresses per subnet and VLAN
+* **Dependency map**: who uses which server, collected over SSH or entered by
+  hand, drawn as a topology and per-host flow diagram
+* **Change alerts**: new devices, hosts going down or coming back, ports
+  opening or closing, with optional webhook notifications
+* **Users and roles**: admin, operator and viewer, with a full activity log
+* **Backups**: database backups from the web UI, on demand or scheduled
+* **HTTPS** with your own certificate from the `certs` folder, or a
+  self-signed one made automatically
+
+Each server gets a flow diagram:
 
 ```
             web01  (uses this server)
