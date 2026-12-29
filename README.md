@@ -88,10 +88,6 @@ CERT_NAMES=ipsphere.example.com,10.0.0.5   # names/addresses for the self-signed
 
 `docker compose logs frontend` says which certificate is in use and until when.
 
-### On a RHEL 9 host, with nginx in front (no Docker)
-
-See [deploy/rhel9/README.md](deploy/rhel9/README.md). `sudo ./deploy/rhel9/install.sh` sets up nginx with HTTPS, the backend as a hardened systemd service and PostgreSQL 16, including SELinux and firewalld. It works without internet: OS packages come from your dnf repositories and the Python libraries from an offline bundle built with `tools/build-offline-bundle.sh` on a machine with internet.
-
 ## How to use
 
 1. **Scan**: enter targets such as `192.168.1.0/24`, `10.0.0.10-10.0.0.40`,
@@ -183,8 +179,7 @@ including the API docs and CSV exports. New endpoints are protected by default.
 Admins have a **Backup** page in the menu:
 
 * **Create backup** saves a full copy of the database (a gzipped `pg_dump`) on
-  the server: in the `backups` Docker volume, or `/var/lib/ipsphere/backups`
-  on RHEL 9. Older ones beyond the keep count are deleted when a new one is
+  the server, in the `backups` Docker volume. Older ones beyond the keep count are deleted when a new one is
   made.
 * **Scheduled backups**: daily or weekly at a time and time zone you choose
   (the browser's zone is suggested). The backend makes them even when nobody
@@ -331,8 +326,7 @@ further away), so blocks behind a router get no MACs; enter or import those.
 
 * Docker: the backend has its own network, so `docker-compose.yml` mounts the
   server's ARP table into it read-only (`/proc/1/net/arp`, with `ARP_TABLE`
-  pointing at it). Remove those two lines to turn this off. The RHEL install
-  reads the table directly.
+  pointing at it). Remove those two lines to turn this off.
 * MACs show on the Network scan page and are kept when results are saved. The
   MAC of a device not in the inventory is remembered too, so it's filled in
   when the address is assigned or added later, and it's in *New device* alerts.

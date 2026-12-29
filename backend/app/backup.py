@@ -17,8 +17,7 @@ Restoring is deliberately not offered in the UI: one click would replace
 every record, including the user accounts.
 
 Scheduled backups: admins set daily or weekly, a time and a time zone on the
-Backup page. `scheduler()` runs in the backend (one worker, see the systemd
-unit) and checks every 30 seconds. A run missed while the backend was down
+Backup page. `scheduler()` runs in the backend (one worker) and checks every 30 seconds. A run missed while the backend was down
 happens once when it starts again. Scheduled files end in -auto.
 """
 
@@ -48,9 +47,8 @@ log = logging.getLogger("ipsphere.backup")
 
 router = APIRouter(prefix="/api/backups", tags=["Backups"])
 
-# Docker: a volume at /app/backups. systemd (RHEL 9): StateDirectory=ipsphere.
-BACKUP_DIR = Path(os.getenv("BACKUP_DIR") or (
-    os.path.join(os.environ["STATE_DIRECTORY"], "backups") if os.getenv("STATE_DIRECTORY") else "/app/backups"))
+# The "backups" Docker volume is mounted here.
+BACKUP_DIR = Path(os.getenv("BACKUP_DIR") or "/app/backups")
 DEFAULT_KEEP = max(1, int(os.getenv("BACKUP_KEEP", "14")))  # until set on the Backup page
 TIMEOUT = 600  # seconds
 TICK = 30      # seconds between schedule checks
