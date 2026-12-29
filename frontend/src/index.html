@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>IPSphere · IP Inventory</title>
+  <link rel="preload" href="vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme-init.js"></script>
+  <script defer src="vendor/vis-network-9.1.9.min.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Icon sprite (Lucide, ISC licence) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+  <symbol id="i-panel-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></symbol>
+  <symbol id="i-panel-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="5" y="5" rx="2"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-user-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></symbol>
+  <symbol id="i-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16h8"/><path d="M7 11h12"/><path d="M7 6h3"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+
+<!-- ============================== SIGN IN -->
+<div id="auth-view" class="auth-view hidden">
+  <button type="button" class="btn btn-secondary btn-sm auth-theme" data-theme-toggle aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>Light theme</span></button>
+  <form id="login-form" class="auth-card" novalidate>
+    <div class="brand">
+      <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-logo"/></svg></span>
+      <span class="brand-text"><b>IPSphere</b><small>IP inventory</small></span>
+    </div>
+    <div>
+      <h1>Sign in</h1>
+      <p class="auth-sub">Use your IPSphere account to continue.</p>
+    </div>
+    <p class="auth-note hidden" id="login-info" role="status"></p>
+    <p class="form-error hidden" id="login-error" role="alert"></p>
+    <label class="field"><span>Username</span>
+      <input name="username" required maxlength="64" autocomplete="username" spellcheck="false" autocapitalize="none"></label>
+    <label class="field"><span>Password</span>
+      <span class="pw-wrap"><input name="password" type="password" required maxlength="128" autocomplete="current-password" spellcheck="false" autocapitalize="none" aria-describedby="login-caps"><button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button></span>
+      <span class="help hidden" id="login-caps">Caps Lock is on</span></label>
+    <label class="check"><input type="checkbox" name="remember"><span>Keep me signed in on this device</span></label>
+    <button type="submit" class="btn btn-primary btn-block" id="login-btn"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Sign in</span></button>
+    <p class="help auth-foot">Forgot your password? Ask an administrator to reset it.</p>
+  </form>
+</div>
+
+<div class="app">
+  <!-- ============================== SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark"><svg class="icon"><use href="#i-logo"/></svg></span>
+      <span class="brand-text"><b>IPSphere</b><small>IP inventory</small></span>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon sidebar-toggle" id="sidebar-toggle" aria-controls="main-nav" aria-expanded="true" aria-label="Collapse menu" title="Collapse menu (Ctrl+B)"><svg class="icon" aria-hidden="true"><use href="#i-panel-close"/></svg></button>
+    </div>
+    <button type="button" class="nav-item search-trigger" id="search-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Search</span><kbd class="search-kbd" aria-hidden="true">Ctrl K</kbd></button>
+    <nav class="nav" id="main-nav" aria-label="Main">
+      <a class="nav-item tab" data-tab="dashboard" href="#dashboard"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg><span>Dashboard</span></a>
+      <a class="nav-item tab" data-tab="alerts" href="#alerts"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span>Alerts</span><span class="nav-count alert-count" id="nav-alerts"></span></a>
+      <a class="nav-item tab" data-tab="blocks" href="#blocks"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>IP blocks</span><span class="nav-count" id="nav-blocks"></span></a>
+      <a class="nav-item tab" data-tab="inventory" href="#inventory"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg><span>Inventory</span><span class="nav-count" id="nav-count"></span></a>
+      <a class="nav-item tab" data-tab="scan" href="#scan"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg><span>Network scan</span></a>
+      <a class="nav-item tab" data-tab="topology" href="#topology"><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg><span>Topology</span></a>
+      <a class="nav-item tab" data-tab="services" href="#services"><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg><span>Service types</span><span class="nav-count" id="nav-services"></span></a>
+      <a class="nav-item tab admin-only" data-tab="users" href="#users"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span>Users</span><span class="nav-count" id="nav-users"></span></a>
+      <a class="nav-item tab admin-only" data-tab="activity" href="#activity"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>Activity</span></a>
+      <a class="nav-item tab admin-only" data-tab="backup" href="#backup"><svg class="icon" aria-hidden="true"><use href="#i-archive"/></svg><span>Backup</span><span class="nav-count" id="nav-backups"></span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <span class="avatar" id="me-avatar" aria-hidden="true"></span>
+        <span class="user-text"><b id="me-name"></b><small id="me-role"></small></span>
+        <button class="btn btn-ghost btn-sm btn-icon tip" id="me-password" data-tip="Change password" aria-label="Change password"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg></button>
+        <button class="btn btn-ghost btn-sm btn-icon tip" id="me-logout" data-tip="Sign out" aria-label="Sign out"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg></button>
+      </div>
+      <button type="button" class="nav-item theme-toggle" id="theme-toggle" data-theme-toggle aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>Light theme</span></button>
+      <a class="nav-item" href="/api/docs" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>API docs</span></a>
+      <div class="api-status" id="api-status"><span class="dot"></span><span class="label">Connecting…</span></div>
+    </div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <!-- ============================== SCAN -->
+    <section id="tab-scan" class="panel" aria-labelledby="h-scan">
+      <header class="page-head">
+        <div>
+          <h1 id="h-scan">Network scan</h1>
+          <p>Discover active IP addresses and the services they expose, then save them to the inventory.</p>
+        </div>
+      </header>
+
+      <div class="card">
+        <form id="scan-form" class="scan-form" novalidate>
+          <div class="field grow-2">
+            <label for="scan-targets">Target range <span class="req" aria-hidden="true">*</span></label>
+            <input id="scan-targets" required autocomplete="off" spellcheck="false" class="mono-input"
+                   placeholder="192.168.1.0/24, 10.0.0.10-40" aria-describedby="scan-targets-help">
+            <p class="help" id="scan-targets-help">CIDR, ranges or single IPs, separated by commas.</p>
+          </div>
+          <div class="field grow-1">
+            <label for="scan-ports">TCP ports</label>
+            <input id="scan-ports" autocomplete="off" spellcheck="false" class="mono-input" placeholder="Default service ports" aria-describedby="scan-ports-help">
+            <p class="help" id="scan-ports-help">Optional. Leave blank to probe the common service ports.</p>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="scan-btn"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Start scan</span></button>
+            <button type="button" class="btn btn-secondary hidden" id="scan-cancel"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg><span>Stop</span></button>
+          </div>
+        </form>
+
+        <div id="scan-progress" class="progress-block hidden">
+          <div class="progress-meta">
+            <span class="chip info" id="scan-status">Scanning</span>
+            <span id="scan-progress-text" class="muted tabular"></span>
+          </div>
+          <div class="progress" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar"></div></div>
+        </div>
+      </div>
+
+      <div class="card card-flush hidden" id="scan-results-card">
+        <div class="card-head">
+          <div>
+            <h2>Active hosts <span class="count-pill" id="scan-count">0</span></h2>
+            <p>Hover a port to see its service. Choose the hosts to keep and save them.</p>
+          </div>
+          <span class="port-legend" aria-hidden="true"><span class="port-key port-tcp"></span>TCP<span class="port-key port-udp"></span>UDP</span>
+        </div>
+        <div class="save-bar">
+          <span class="selection tabular" id="scan-selected">0 selected</span>
+          <label class="field compact"><span>Owner</span><input id="save-owner" placeholder="e.g. Payments team"></label>
+          <label class="field compact"><span>Role</span><input id="save-role" placeholder="e.g. App-Server"></label>
+          <label class="field compact"><span>Environment</span><input id="save-env" placeholder="prod / uat / dev"></label>
+          <button class="btn btn-primary" id="save-btn"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Save to inventory</span></button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr>
+              <th class="col-check"><input type="checkbox" id="scan-select-all" checked aria-label="Select all hosts on every page"></th>
+              <th>IP address</th><th>Hostname</th><th>MAC address</th><th class="num">Latency</th><th>Open ports</th><th>Inventory</th>
+            </tr></thead>
+            <tbody id="scan-results"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="scan-pager" hidden>
+          <span class="muted tabular" id="scan-range" aria-live="polite"></span>
+          <label class="pager-size"><span class="muted">Rows per page</span>
+            <select id="scan-page-size">
+              <option value="25" selected>25</option><option value="50">50</option><option value="100">100</option>
+            </select>
+          </label>
+          <span class="muted tabular" id="scan-page"></span>
+          <button class="btn btn-secondary btn-sm" id="scan-prev"><span>Previous</span></button>
+          <button class="btn btn-secondary btn-sm" id="scan-next"><span>Next</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== INVENTORY -->
+    <section id="tab-inventory" class="panel" aria-labelledby="h-inv">
+      <header class="page-head">
+        <div>
+          <h1 id="h-inv">Inventory</h1>
+          <p>Every saved IP address, who owns it, what it serves and what it depends on.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-secondary" id="inv-import"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span>Import CSV</span></button>
+          <a class="btn btn-secondary" id="inv-export" href="/api/hosts/export.csv"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Export CSV</span></a>
+          <button class="btn btn-primary" id="inv-assign"><svg class="icon" aria-hidden="true"><use href="#i-user-plus"/></svg><span>Assign IP</span></button>
+        </div>
+      </header>
+
+      <div class="kpis" id="stats" aria-label="Summary"></div>
+
+      <div class="card card-flush">
+        <div class="toolbar">
+          <div class="search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="inv-search" type="search" placeholder="Search IP, hostname, MAC, owner, role…" aria-label="Search inventory">
+          </div>
+          <select id="inv-block" aria-label="Filter by IP block"><option value="">All IP blocks</option></select>
+          <select id="inv-category" aria-label="Filter by service type"><option value="">All service types</option></select>
+          <div class="sf" data-sf="inventory"><button type="button" class="btn btn-secondary sf-btn" aria-haspopup="true" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span class="sf-label">Saved filters</span><svg class="icon sf-caret" aria-hidden="true"><use href="#i-chevron"/></svg></button><div class="sf-menu" hidden></div></div>
+          <span class="port-legend" aria-hidden="true"><span class="port-key port-tcp"></span>TCP<span class="port-key port-udp"></span>UDP</span>
+          <span class="toolbar-count muted tabular" id="inv-count"></span>
+        </div>
+        <div class="selection-bar" id="inv-selbar" hidden aria-live="polite">
+          <span id="inv-sel-count"></span>
+          <button type="button" class="link-btn" id="inv-sel-all"></button>
+          <button type="button" class="link-btn" id="inv-sel-clear">Clear selection</button>
+          <button type="button" class="btn btn-primary btn-sm" id="inv-bulk-edit"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg><span>Edit selected</span></button>
+        </div>
+        <div class="table-wrap">
+          <table class="table table-hover">
+            <thead><tr>
+              <th class="col-check"><input type="checkbox" id="inv-check-all" aria-label="Select every host on this page"></th>
+              <th>IP address</th><th>Hostname</th><th>MAC address</th><th>Owner</th><th>Role</th><th>Env</th>
+              <th>Open ports</th>
+              <th class="num"><span class="tip tip-below" data-tip="Services this server uses" tabindex="0">Uses</span></th>
+              <th class="num"><span class="tip tip-below" data-tip="Servers that use this server" tabindex="0">Used by</span></th>
+              <th>Last seen</th><th class="col-actions">Actions</th>
+            </tr></thead>
+            <tbody id="inv-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="inv-pager" hidden>
+          <span class="muted tabular" id="inv-range" aria-live="polite"></span>
+          <label class="pager-size"><span class="muted">Rows per page</span>
+            <select id="inv-page-size">
+              <option value="25" selected>25</option><option value="50">50</option><option value="100">100</option>
+            </select>
+          </label>
+          <span class="muted tabular" id="inv-page"></span>
+          <button class="btn btn-secondary btn-sm" id="inv-prev"><span>Previous</span></button>
+          <button class="btn btn-secondary btn-sm" id="inv-next"><span>Next</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== DASHBOARD -->
+    <section id="tab-dashboard" class="panel" aria-labelledby="h-dash">
+      <header class="page-head">
+        <div>
+          <h1 id="h-dash">Dashboard</h1>
+          <p>IP usage, inventory and dependencies at a glance. Click any bar or item to drill in.</p>
+        </div>
+        <div class="head-actions">
+          <span class="muted tabular dash-updated" id="dash-updated"></span>
+          <button class="btn btn-secondary" id="dash-refresh"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+        </div>
+      </header>
+      <div class="kpis" id="dash-kpis" aria-label="Key figures"></div>
+      <div class="dash-grid" id="dash-grid"></div>
+    </section>
+
+    <!-- ============================== IP BLOCKS -->
+    <section id="tab-blocks" class="panel" aria-labelledby="h-blocks">
+      <!-- list view -->
+      <div id="blocks-list">
+        <header class="page-head">
+          <div>
+            <h1 id="h-blocks">IP blocks</h1>
+            <p>Address blocks, who is using each IP and which IPs are free. Counts update automatically after every scan.</p>
+            <p class="sched-line" id="scan-sched-line" aria-live="polite"></p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-secondary" id="block-schedule"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Schedule</span></button>
+            <button class="btn btn-secondary" id="block-scan-all"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg><span>Scan all blocks</span></button>
+            <button class="btn btn-primary" id="block-add"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Add block</span></button>
+          </div>
+        </header>
+        <div class="card batch-card hidden" id="batch" aria-live="polite">
+          <div class="batch-head">
+            <div>
+              <h2 id="batch-title"></h2>
+              <p id="batch-sub" class="muted tabular"></p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="batch-stop"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg><span>Stop</span></button>
+            <button class="btn btn-ghost btn-sm btn-icon hidden" id="batch-dismiss" aria-label="Dismiss"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+          </div>
+          <div class="progress" role="progressbar" aria-label="Scan all blocks progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar"></div></div>
+          <div class="batch-blocks" id="batch-blocks"></div>
+        </div>
+        <div class="kpis" id="block-kpis" aria-label="Address summary"></div>
+        <div class="card card-flush">
+          <div class="table-wrap">
+            <table class="table table-hover">
+              <thead><tr>
+                <th>Block</th><th>Network</th><th>Subnet mask</th><th>Gateway</th><th class="num">VLAN</th><th>Usable IPs</th>
+                <th class="num">Used</th><th class="num">Free</th><th class="col-util">Utilization</th><th>Last scanned</th><th class="col-actions">Actions</th>
+              </tr></thead>
+              <tbody id="block-rows"></tbody>
+            </table>
+          </div>
+          <div class="pager" id="blocks-pager" hidden>
+            <span class="muted tabular" id="blocks-range" aria-live="polite"></span>
+            <label class="pager-size"><span class="muted">Rows per page</span>
+              <select id="blocks-page-size">
+                <option value="25" selected>25</option><option value="50">50</option><option value="100">100</option>
+              </select>
+            </label>
+            <span class="muted tabular" id="blocks-page"></span>
+            <button class="btn btn-secondary btn-sm" id="blocks-prev"><span>Previous</span></button>
+            <button class="btn btn-secondary btn-sm" id="blocks-next"><span>Next</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- detail view -->
+      <div id="block-detail" class="hidden">
+        <a class="back-link" href="#blocks"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>All IP blocks</a>
+        <header class="page-head">
+          <div>
+            <h1 id="bd-title"></h1>
+            <div class="chips flat" id="bd-chips"></div>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-secondary" id="bd-edit"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg><span>Edit block</span></button>
+            <a class="btn btn-secondary" id="bd-export" href="#"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Export CSV</span></a>
+            <button class="btn btn-primary" id="bd-scan"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg><span>Scan block</span></button>
+          </div>
+        </header>
+
+        <div class="kpis" id="bd-kpis"></div>
+
+        <div class="card">
+          <div class="card-row">
+            <h2>Address map</h2>
+            <div class="legend inline" id="bd-legend"></div>
+          </div>
+          <div class="util-bar big" id="bd-bar" aria-hidden="true"></div>
+          <div class="ip-map" id="bd-map" role="list" aria-label="Addresses in this block"></div>
+          <p class="help" id="bd-scan-note"></p>
+        </div>
+
+        <div class="card card-flush">
+          <div class="toolbar">
+            <div class="segmented" role="tablist" aria-label="Filter addresses" id="bd-filters"></div>
+            <div class="search">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="bd-search" type="search" placeholder="Search IP, hostname, owner…" aria-label="Search addresses">
+            </div>
+            <button class="btn btn-secondary btn-sm" id="bd-copy-free"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy free IPs</span></button>
+            <span class="toolbar-count muted tabular" id="bd-count"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="table table-hover">
+              <thead><tr><th>IP address</th><th>State</th><th>Hostname</th><th>Owner</th><th>Role</th><th>Env</th><th>Last scan</th><th class="col-actions">Actions</th></tr></thead>
+              <tbody id="bd-rows"></tbody>
+            </table>
+          </div>
+          <div class="pager" id="bd-pager" hidden>
+            <span class="muted tabular" id="bd-range" aria-live="polite"></span>
+            <label class="pager-size"><span class="muted">Rows per page</span>
+              <select id="bd-page-size">
+                <option value="25" selected>25</option><option value="50">50</option><option value="100">100</option>
+              </select>
+            </label>
+            <span class="muted tabular" id="bd-page"></span>
+            <button class="btn btn-secondary btn-sm" id="bd-prev"><span>Previous</span></button>
+            <button class="btn btn-secondary btn-sm" id="bd-next"><span>Next</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== SERVICE TYPES -->
+    <section id="tab-services" class="panel" aria-labelledby="h-services">
+      <header class="page-head">
+        <div>
+          <h1 id="h-services">Service types</h1>
+          <p>What each open port and dependency is for. Scans check every TCP port listed here.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-primary" id="st-add"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Add service type</span></button>
+        </div>
+      </header>
+      <div class="kpis" id="st-stats" aria-label="Summary"></div>
+
+      <div class="card card-flush">
+        <div class="toolbar">
+          <div class="search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="st-search" type="search" placeholder="Search name, description, port, service…" aria-label="Search service types">
+          </div>
+          <span class="port-legend" aria-hidden="true"><span class="port-key port-tcp"></span>TCP<span class="port-key port-udp"></span>UDP</span>
+          <span class="toolbar-count muted tabular" id="st-count"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="table table-hover">
+            <thead><tr><th>Service type</th><th>Description</th><th>Ports</th>
+              <th class="num"><span class="tip tip-below" data-tip="Hosts with an open port of this type" tabindex="0">Hosts</span></th>
+              <th class="num"><span class="tip tip-below" data-tip="Recorded dependencies of this type" tabindex="0">Dependencies</span></th>
+              <th class="col-actions">Actions</th></tr></thead>
+            <tbody id="st-body"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="st-pager" hidden>
+          <span class="muted tabular" id="st-range" aria-live="polite"></span>
+          <label class="pager-size"><span class="muted">Rows per page</span>
+            <select id="st-page-size">
+              <option value="25" selected>25</option><option value="50">50</option><option value="100">100</option>
+            </select>
+          </label>
+          <span class="muted tabular" id="st-page"></span>
+          <button class="btn btn-secondary btn-sm" id="st-prev"><span>Previous</span></button>
+          <button class="btn btn-secondary btn-sm" id="st-next"><span>Next</span></button>
+        </div>
+      </div>
+      <p class="muted small st-note">UDP ports label results from discovery and manual entries; scans probe UDP only for DNS (53) and NTP (123).</p>
+    </section>
+
+    <!-- ============================== TOPOLOGY -->
+    <section id="tab-topology" class="panel" aria-labelledby="h-topo">
+      <header class="page-head">
+        <div>
+          <h1 id="h-topo">Topology</h1>
+          <p>Each arrow points from a server to a server it depends on. Click a node to open it.</p>
+        </div>
+        <div class="head-actions">
+          <select id="topo-category" aria-label="Filter by service type"><option value="">All service types</option></select>
+          <button class="btn btn-secondary btn-icon tip" id="topo-fit" data-tip="Fit to screen" aria-label="Fit to screen"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button>
+        </div>
+      </header>
+      <div class="card card-flush">
+        <div id="topo-graph" class="graph tall"></div>
+        <div class="legend" id="topo-legend"></div>
+      </div>
+    </section>
+
+    <!-- ============================== USERS -->
+    <section id="tab-users" class="panel" aria-labelledby="h-users">
+      <header class="page-head">
+        <div>
+          <h1 id="h-users">Users</h1>
+          <p>Who can sign in to IPSphere, and what each person is allowed to do.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-primary" id="user-add"><svg class="icon" aria-hidden="true"><use href="#i-user-plus"/></svg><span>Add user</span></button>
+        </div>
+      </header>
+      <div class="card card-flush">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last sign-in</th><th class="num">Sessions</th><th class="col-actions">Actions</th></tr></thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="users-pager" hidden>
+          <span class="muted tabular" id="users-range" aria-live="polite"></span>
+          <label class="pager-size"><span class="muted">Rows per page</span>
+            <select id="users-page-size">
+              <option value="25" selected>25</option><option value="50">50</option><option value="100">100</option>
+            </select>
+          </label>
+          <span class="muted tabular" id="users-page"></span>
+          <button class="btn btn-secondary btn-sm" id="users-prev"><span>Previous</span></button>
+          <button class="btn btn-secondary btn-sm" id="users-next"><span>Next</span></button>
+        </div>
+      </div>
+      <dl class="role-key">
+        <div><dt>Viewer</dt><dd>Read everything and export CSV files.</dd></div>
+        <div><dt>Operator</dt><dd>Also run scans and edit the inventory, IP blocks and dependencies.</dd></div>
+        <div><dt>Admin</dt><dd>Also manage users.</dd></div>
+      </dl>
+    </section>
+    <!-- ============================== BACKUP -->
+    <section id="tab-backup" class="panel" aria-labelledby="h-backup">
+      <header class="page-head">
+        <div>
+          <h1 id="h-backup">Backup &amp; export</h1>
+          <p>Back up the whole database, or export the data as CSV files.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-primary" id="backup-create"><svg class="icon" aria-hidden="true"><use href="#i-archive"/></svg><span>Create backup</span></button>
+        </div>
+      </header>
+      <div class="card backup-schedule">
+        <div class="card-head flush-head">
+          <div>
+            <h2>Scheduled backups</h2>
+            <p>Made automatically by the server, even when nobody is signed in.</p>
+          </div>
+          <span class="chip" id="sched-chip">Off</span>
+        </div>
+        <form id="sched-form" class="sched-form" novalidate>
+          <label class="field"><span>Repeat</span>
+            <select id="sched-frequency">
+              <option value="off">Off</option><option value="daily">Daily</option><option value="weekly">Weekly</option>
+            </select></label>
+          <label class="field" id="sched-weekday-field"><span>On</span>
+            <select id="sched-weekday">
+              <option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option>
+              <option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option>
+            </select></label>
+          <label class="field"><span>At</span><input id="sched-time" type="time" required value="02:00"></label>
+          <label class="field sched-tz"><span>Time zone</span><select id="sched-tz"></select></label>
+          <label class="field sched-keep"><span>Keep newest</span><input id="sched-keep" type="number" min="1" max="365" required></label>
+          <button class="btn btn-primary" id="sched-save" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Save schedule</span></button>
+        </form>
+        <p class="sched-status" id="sched-status" aria-live="polite"></p>
+      </div>
+      <div class="card card-flush">
+        <div class="card-head">
+          <div>
+            <h2>Database backups <span class="count-pill" id="backup-count">0</span></h2>
+            <p id="backup-note">Saved on the server. Download a copy to keep it somewhere else too.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Backup</th><th>Type</th><th>Created</th><th class="num">Size</th><th class="col-actions">Actions</th></tr></thead>
+            <tbody id="backup-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card backup-info">
+        <h2>Restoring a backup</h2>
+        <p>Restoring replaces everything in the database with the backup: hosts, IP blocks, dependencies, users and the activity log. Everyone has to sign in again afterwards. It's done on the server, not here, so it can't happen by accident. From the IPSphere folder:</p>
+        <pre class="code-block"><code>gunzip -c <span id="backup-restore-name">ipsphere-YYYYMMDD-HHMMSS.sql.gz</span> | docker compose exec -T db \
+  sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'</code></pre>
+        <p class="muted small">A backup holds user accounts with their password hashes and saved SSH host keys. Keep the files as safe as the server itself.</p>
+      </div>
+      <div class="card backup-info">
+        <h2>Export data</h2>
+        <p>Spreadsheet-friendly CSV files. They can't be restored, so use a backup for that.</p>
+        <div class="export-links">
+          <a class="btn btn-secondary" href="/api/hosts/export.csv"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Inventory (CSV)</span></a>
+          <a class="btn btn-secondary" href="/api/activity/export.csv"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Activity log (CSV)</span></a>
+          <a class="btn btn-ghost" href="#blocks"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>IP block exports are on each block's page</span></a>
+        </div>
+      </div>
+    </section>
+    <!-- ============================== ALERTS -->
+    <section id="tab-alerts" class="panel" aria-labelledby="h-alerts">
+      <header class="page-head">
+        <div>
+          <h1 id="h-alerts">Alerts</h1>
+          <p>Changes scans noticed: new devices, hosts that stopped or started answering, and ports that opened or closed.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-secondary" id="al-refresh"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+          <button class="btn btn-primary" id="al-ack-all"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Acknowledge all</span></button>
+        </div>
+      </header>
+      <div class="card alert-settings admin-only">
+        <div class="card-head flush-head">
+          <div>
+            <h2>Alert settings</h2>
+            <p>Every scan is compared with the scans before it, manual and scheduled alike. An address scanned for the first time only sets the baseline.</p>
+          </div>
+        </div>
+        <form id="al-form" novalidate>
+          <fieldset class="al-kinds">
+            <legend>Raise an alert for</legend>
+            <div class="al-kind-list" id="al-kinds"></div>
+          </fieldset>
+          <div class="sched-form">
+            <label class="field al-missed"><span>"Stopped responding" after</span>
+              <span class="input-suffix"><input id="al-missed" type="number" min="1" max="10" required><span>missed scans in a row</span></span></label>
+            <label class="field al-webhook"><span>Webhook (optional)</span>
+              <input id="al-webhook" type="url" maxlength="2000" placeholder="https://hooks.slack.com/services/…" autocomplete="off" spellcheck="false"></label>
+            <button class="btn btn-primary" id="al-save" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Save settings</span></button>
+            <button class="btn btn-secondary" id="al-test" type="button"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span>Send test</span></button>
+          </div>
+        </form>
+        <p class="sched-status" id="al-status" aria-live="polite"></p>
+      </div>
+      <div class="card card-flush">
+        <div class="toolbar">
+          <div class="search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="al-search" type="search" placeholder="Search address, name, details…" aria-label="Search alerts">
+          </div>
+          <select id="al-state" aria-label="Filter by status">
+            <option value="open" selected>Open</option>
+            <option value="acknowledged">Acknowledged</option>
+            <option value="all">All alerts</option>
+          </select>
+          <select id="al-kind" aria-label="Filter by change">
+            <option value="">Every change</option>
+            <option value="new_device">New device</option>
+            <option value="host_down">Stopped responding</option>
+            <option value="host_up">Responding again</option>
+            <option value="port_opened">Ports opened</option>
+            <option value="port_closed">Ports closed</option>
+          </select>
+          <div class="sf" data-sf="alerts"><button type="button" class="btn btn-secondary sf-btn" aria-haspopup="true" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span class="sf-label">Saved filters</span><svg class="icon sf-caret" aria-hidden="true"><use href="#i-chevron"/></svg></button><div class="sf-menu" hidden></div></div>
+          <button class="btn btn-secondary btn-sm toolbar-count" id="al-ack-selected" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Acknowledge selected</span></button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th class="col-check"><input type="checkbox" id="al-check-all" aria-label="Select all alerts on this page"></th><th>When</th><th>Change</th><th>Address</th><th>Name</th><th>Details</th><th>Scan</th><th>Status</th></tr></thead>
+            <tbody id="al-body"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="al-pager" hidden>
+          <span class="muted tabular" id="al-range" aria-live="polite"></span>
+          <span class="muted tabular" id="al-page"></span>
+          <button class="btn btn-secondary btn-sm" id="al-prev"><span>Previous</span></button>
+          <button class="btn btn-secondary btn-sm" id="al-next"><span>Next</span></button>
+        </div>
+      </div>
+    </section>
+    <!-- ============================== ACTIVITY -->
+    <section id="tab-activity" class="panel" aria-labelledby="h-activity">
+      <header class="page-head">
+        <div>
+          <h1 id="h-activity">Activity</h1>
+          <p>Who did what, when and from where. Entries can't be edited or deleted here.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-secondary" id="act-refresh"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+          <a class="btn btn-secondary" id="act-export" href="/api/activity/export.csv"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Export CSV</span></a>
+        </div>
+      </header>
+      <div class="card card-flush">
+        <div class="toolbar">
+          <div class="search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="act-search" type="search" placeholder="Search user, action, target, address…" aria-label="Search activity">
+          </div>
+          <select id="act-category" aria-label="Filter by type">
+            <option value="">All activity</option>
+            <option value="auth">Sign-ins</option>
+            <option value="users">Users</option>
+            <option value="scans">Scans</option>
+            <option value="inventory">Inventory</option>
+            <option value="blocks">IP blocks</option>
+            <option value="dependencies">Dependencies</option>
+            <option value="service-types">Service types</option>
+            <option value="exports">Exports</option>
+            <option value="alerts">Alerts</option>
+            <option value="backups">Backups</option>
+            <option value="filters">Saved filters</option>
+            <option value="other">Other</option>
+          </select>
+          <select id="act-outcome" aria-label="Filter by result">
+            <option value="">Any result</option>
+            <option value="success">Succeeded</option>
+            <option value="failed">Failed</option>
+            <option value="denied">Denied</option>
+          </select>
+          <label class="date-filter"><span>From</span><input id="act-since" type="date"></label>
+          <label class="date-filter"><span>To</span><input id="act-until" type="date"></label>
+          <div class="sf" data-sf="activity"><button type="button" class="btn btn-secondary sf-btn" aria-haspopup="true" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span class="sf-label">Saved filters</span><svg class="icon sf-caret" aria-hidden="true"><use href="#i-chevron"/></svg></button><div class="sf-menu" hidden></div></div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>Details</th><th>Address</th><th>Result</th></tr></thead>
+            <tbody id="act-body"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="act-pager" hidden>
+          <span class="muted tabular" id="act-count" aria-live="polite"></span>
+          <label class="pager-size"><span class="muted">Rows per page</span>
+            <select id="act-page-size">
+              <option value="25" selected>25</option><option value="50">50</option><option value="100">100</option>
+            </select>
+          </label>
+          <span class="muted tabular" id="act-page"></span>
+          <button class="btn btn-secondary btn-sm" id="act-prev"><span>Previous</span></button>
+          <button class="btn btn-secondary btn-sm" id="act-next"><span>Next</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============================== HOST DRAWER -->
+<div id="drawer" class="drawer hidden">
+  <div class="scrim" id="drawer-scrim"></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="d-title">
+    <header class="drawer-head">
+      <div class="drawer-title">
+        <span class="host-avatar"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>
+        <div>
+          <h2 id="d-title" class="mono"></h2>
+          <p id="d-sub"></p>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-icon" id="d-close" aria-label="Close host details"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="chips" id="d-chips"></div>
+    <nav class="tabs" role="tablist" aria-label="Host sections">
+      <button class="subtab" role="tab" data-sub="overview">Overview</button>
+      <button class="subtab" role="tab" data-sub="ports">Open ports <span class="tab-count" id="d-port-count"></span></button>
+      <button class="subtab" role="tab" data-sub="deps">Dependencies <span class="tab-count" id="d-dep-count"></span></button>
+      <button class="subtab" role="tab" data-sub="flow">Flow diagram</button>
+    </nav>
+
+    <div class="drawer-body">
+      <!-- Overview -->
+      <div class="sub" id="sub-overview" role="tabpanel">
+        <section class="section">
+          <h3>Details</h3>
+          <form id="host-form" class="grid-2">
+            <label class="field"><span>Hostname</span><input name="hostname"></label>
+            <label class="field"><span>MAC address <span class="muted small" id="d-mac-source"></span></span><input name="mac" maxlength="32" class="mono-input" spellcheck="false" autocomplete="off" placeholder="00:1a:2b:3c:4d:5e"></label>
+            <label class="field"><span>Owner</span><input name="owner" placeholder="Team or person responsible"></label>
+            <label class="field"><span>Role</span><input name="role" placeholder="App-Server, DB-Server…"></label>
+            <label class="field"><span>Environment</span><input name="environment" placeholder="prod / uat / dev"></label>
+            <label class="field"><span>Operating system</span><input name="os"></label>
+            <label class="field"><span>Status</span>
+              <select name="status"><option>active</option><option>inactive</option><option>reserved</option><option>decommissioned</option></select>
+            </label>
+            <label class="field span-2"><span>Description</span><textarea name="description" rows="3"></textarea></label>
+            <div class="span-2 form-foot"><button class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Save changes</span></button></div>
+          </form>
+        </section>
+        <section class="section">
+          <h3>Activity</h3>
+          <dl class="kv" id="d-seen"></dl>
+        </section>
+      </div>
+
+      <!-- Open ports -->
+      <div class="sub" id="sub-ports" role="tabpanel">
+        <section class="section">
+          <div class="section-head">
+            <h3>Open ports</h3>
+            <span class="muted tabular" id="d-ports-summary"></span>
+          </div>
+          <div class="table-wrap bordered">
+            <table class="table">
+              <thead><tr><th class="col-port">Port</th><th>Protocol</th><th>Service</th><th>Service type</th><th>Last seen</th></tr></thead>
+              <tbody id="d-ports"></tbody>
+            </table>
+          </div>
+          <p class="help" id="d-ports-note"></p>
+        </section>
+      </div>
+
+      <!-- Dependencies -->
+      <div class="sub" id="sub-deps" role="tabpanel">
+        <section class="section">
+          <h3>This server uses</h3>
+          <div class="table-wrap bordered">
+            <table class="table"><thead><tr><th>Service</th><th>Target</th><th class="num">Port</th><th>Source</th><th>Notes</th><th class="col-actions">Actions</th></tr></thead>
+              <tbody id="d-uses"></tbody></table>
+          </div>
+        </section>
+        <section class="section">
+          <h3>Used by</h3>
+          <div class="table-wrap bordered">
+            <table class="table"><thead><tr><th>Service</th><th>Server</th><th class="num">Port</th><th>Source</th><th class="col-actions">Actions</th></tr></thead>
+              <tbody id="d-usedby"></tbody></table>
+          </div>
+        </section>
+
+        <section class="section panel-box">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Add dependency</h3>
+          <form id="dep-form" class="dep-form">
+            <label class="field"><span>Service type</span><select name="category" id="dep-category"></select></label>
+            <label class="field grow"><span>Target IP</span><input name="target_address" list="inv-ips" required class="mono-input" placeholder="10.0.0.52"></label>
+            <label class="field port"><span>Port</span><input name="port" type="number" min="0" max="65535" class="mono-input"></label>
+            <label class="field grow"><span>Notes</span><input name="notes" placeholder="Optional"></label>
+            <button class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Add</span></button>
+          </form>
+          <datalist id="inv-ips"></datalist>
+        </section>
+
+        <section class="section panel-box">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg> Auto-discover dependencies</h3>
+          <p class="help">Connects once with the credentials below and reads DNS, NTP, directory and live TCP connections. Credentials are never stored.</p>
+          <form id="ssh-form" class="grid-2">
+            <label class="field"><span>Operating system</span>
+              <select name="platform"><option value="linux">Linux</option><option value="windows">Windows</option></select></label>
+            <label class="field"><span>Connect via</span>
+              <select name="method"><option value="ssh">SSH</option><option value="winrm" disabled>WinRM</option></select></label>
+            <label class="field"><span>Username</span><input name="username" required autocomplete="off" placeholder="root"></label>
+            <label class="field"><span>Port</span><input name="port" type="number" value="22" class="mono-input"></label>
+            <label class="field"><span>Password</span><input name="password" type="password" autocomplete="new-password"></label>
+            <label class="field ssh-only"><span>Key passphrase</span><input name="key_passphrase" type="password" autocomplete="new-password"></label>
+            <label class="field span-2 ssh-only"><span>Private key <small>(optional, instead of a password)</small></span>
+              <textarea name="private_key" rows="3" class="mono-input" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"></textarea></label>
+            <p class="span-2 help" id="discover-hint"></p>
+            <div class="span-2 form-foot"><button class="btn btn-primary" id="ssh-btn"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span>Run discovery</span></button></div>
+          </form>
+          <div id="ssh-result" class="result hidden" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <!-- Flow -->
+      <div class="sub" id="sub-flow" role="tabpanel">
+        <div id="host-graph" class="graph"></div>
+        <div class="legend" id="legend"></div>
+        <p class="help">Top row: servers that use this one. Below it: this server → service type → provider. Click a server to open it.</p>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- ============================== ADD / EDIT BLOCK DIALOG -->
+<dialog id="block-dlg" class="dialog dialog-wide" aria-labelledby="block-dlg-title">
+  <form id="block-form" novalidate>
+    <div class="dialog-head">
+      <span class="dialog-icon info"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span>
+      <div class="grow">
+        <h2 id="block-dlg-title">Add IP block</h2>
+        <p class="dialog-sub">Enter the network as in your IP plan, for example <span class="mono">10.0.10.X</span> with mask <span class="mono">255.255.255.192</span>.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" id="block-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-content grid-2">
+      <label class="field"><span>Block name <span class="req" aria-hidden="true">*</span></span>
+        <input name="name" maxlength="64" required autocomplete="off" placeholder="PROD"></label>
+      <label class="field"><span>VLAN</span>
+        <input name="vlan" inputmode="numeric" class="mono-input" placeholder="40" aria-describedby="block-vlan-error">
+        <span class="field-error hidden" id="block-vlan-error"></span></label>
+      <label class="field"><span>Network <span class="req" aria-hidden="true">*</span></span>
+        <input name="network" required class="mono-input" autocomplete="off" spellcheck="false" placeholder="10.0.10.X" aria-describedby="block-network-error">
+        <span class="field-error hidden" id="block-network-error"></span></label>
+      <label class="field"><span>Subnet mask <span class="req" aria-hidden="true">*</span></span>
+        <input name="mask" required class="mono-input" list="mask-options" autocomplete="off" placeholder="255.255.255.192 or /26" aria-describedby="block-mask-error">
+        <span class="field-error hidden" id="block-mask-error"></span></label>
+      <label class="field"><span>Gateway</span>
+        <input name="gateway" class="mono-input" autocomplete="off" spellcheck="false" placeholder="10.0.10.1" aria-describedby="block-gateway-error">
+        <span class="field-error hidden" id="block-gateway-error"></span></label>
+      <label class="field"><span>Description</span><input name="description" maxlength="500" placeholder="Optional"></label>
+      <div class="span-2 preview" id="block-preview" aria-live="polite"></div>
+      <p class="span-2 form-error hidden" id="block-error" role="alert"></p>
+    </div>
+    <div class="dialog-actions">
+      <span class="dialog-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to save</span>
+      <button type="button" class="btn btn-secondary" id="block-cancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="block-save"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Save block</span></button>
+    </div>
+  </form>
+  <datalist id="mask-options">
+    <option value="255.255.255.0">/24 · 254 usable</option>
+    <option value="255.255.255.128">/25 · 126 usable</option>
+    <option value="255.255.255.192">/26 · 62 usable</option>
+    <option value="255.255.255.224">/27 · 30 usable</option>
+    <option value="255.255.255.240">/28 · 14 usable</option>
+    <option value="255.255.255.248">/29 · 6 usable</option>
+    <option value="255.255.254.0">/23 · 510 usable</option>
+    <option value="255.255.252.0">/22 · 1,022 usable</option>
+  </datalist>
+</dialog>
+
+<!-- ============================== ASSIGN IP DIALOG -->
+<dialog id="assign-dlg" class="dialog dialog-wide" aria-labelledby="assign-title" aria-describedby="assign-sub">
+  <form id="assign-form" novalidate>
+    <div class="dialog-head">
+      <span class="dialog-icon info"><svg class="icon" aria-hidden="true"><use href="#i-user-plus"/></svg></span>
+      <div class="grow">
+        <h2 id="assign-title" class="mono"></h2>
+        <p id="assign-sub" class="dialog-sub"></p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" id="assign-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-content grid-2">
+      <div class="span-2 assign-pick" id="assign-pick">
+        <div class="grid-2">
+          <div class="field"><label for="assign-block">IP block</label>
+            <select name="block" id="assign-block"></select></div>
+          <div class="field"><label for="assign-ip">IP address <span class="req" aria-hidden="true">*</span></label>
+            <div class="input-with-btn">
+              <input name="ip" id="assign-ip" class="mono-input" list="assign-free-ips" autocomplete="off" spellcheck="false"
+                     placeholder="10.0.10.5" aria-describedby="assign-ip-error assign-ip-status">
+              <button type="button" class="btn btn-secondary" id="assign-next">Next free</button>
+            </div>
+            <span class="field-error hidden" id="assign-ip-error"></span></div>
+        </div>
+        <div class="ip-status hidden" id="assign-ip-status" aria-live="polite"></div>
+        <datalist id="assign-free-ips"></datalist>
+      </div>
+      <label class="field"><span>Owner <span class="req" aria-hidden="true">*</span></span>
+        <input name="owner" maxlength="200" required placeholder="Team or person using this IP" aria-describedby="assign-owner-error">
+        <span class="field-error hidden" id="assign-owner-error"></span></label>
+      <label class="field"><span>Hostname</span>
+        <input name="hostname" maxlength="253" autocomplete="off" spellcheck="false" placeholder="app01.corp.local" aria-describedby="assign-hostname-error">
+        <span class="field-error hidden" id="assign-hostname-error"></span></label>
+      <label class="field"><span>Role</span><input name="role" maxlength="200" placeholder="App-Server, DB-Server…"></label>
+      <label class="field"><span>Environment</span><input name="environment" maxlength="100" list="env-options" placeholder="prod / uat / dev"></label>
+      <label class="field"><span>Status</span>
+        <select name="status">
+          <option value="reserved">Reserved – allocated, not live yet</option>
+          <option value="active">Active – in use now</option>
+        </select></label>
+      <label class="field"><span>Description</span><input name="description" maxlength="2000" placeholder="Optional"></label>
+      <p class="span-2 form-error hidden" id="assign-error" role="alert"></p>
+    </div>
+    <div class="dialog-actions">
+      <span class="dialog-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to save</span>
+      <button type="button" class="btn btn-secondary" id="assign-cancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="assign-save"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Assign IP</span></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============================== EDIT HOST DIALOG -->
+<dialog id="edit-host" class="dialog dialog-wide" aria-labelledby="edit-title" aria-describedby="edit-ip">
+  <form id="edit-form" novalidate>
+    <div class="dialog-head">
+      <span class="dialog-icon info"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></span>
+      <div class="grow">
+        <h2 id="edit-title">Edit host</h2>
+        <p id="edit-ip" class="dialog-sub mono"></p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" id="edit-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-content grid-2">
+      <label class="field"><span>Hostname</span>
+        <input name="hostname" maxlength="253" autocomplete="off" spellcheck="false" placeholder="app01.corp.local" aria-describedby="edit-hostname-error">
+        <span class="field-error hidden" id="edit-hostname-error"></span></label>
+      <label class="field"><span>MAC address <span class="muted small" id="edit-mac-source"></span></span>
+        <input name="mac" maxlength="32" autocomplete="off" spellcheck="false" class="mono-input" placeholder="00:1a:2b:3c:4d:5e" aria-describedby="edit-mac-error">
+        <span class="field-error hidden" id="edit-mac-error"></span></label>
+      <label class="field"><span>Owner</span><input name="owner" maxlength="200" placeholder="Team or person responsible"></label>
+      <label class="field"><span>Role</span><input name="role" maxlength="200" placeholder="App-Server, DB-Server…"></label>
+      <label class="field"><span>Environment</span><input name="environment" maxlength="100" placeholder="prod / uat / dev" list="env-options"></label>
+      <label class="field"><span>Operating system</span><input name="os" maxlength="200" placeholder="e.g. Ubuntu 22.04, Windows Server 2022"></label>
+      <label class="field"><span>Status</span>
+        <select name="status"><option>active</option><option>inactive</option><option>reserved</option><option>decommissioned</option></select></label>
+      <label class="field span-2"><span>Description</span><textarea name="description" rows="3" maxlength="2000" placeholder="What runs here, contacts, notes…"></textarea></label>
+      <p class="span-2 form-error hidden" id="edit-error" role="alert"></p>
+    </div>
+    <div class="dialog-actions">
+      <span class="dialog-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to save</span>
+      <button type="button" class="btn btn-secondary" id="edit-cancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="edit-save"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Save changes</span></button>
+    </div>
+  </form>
+  <datalist id="env-options"><option value="prod"><option value="uat"><option value="staging"><option value="dev"><option value="test"></datalist>
+</dialog>
+
+<!-- ============================== EDIT DEPENDENCY DIALOG -->
+<dialog id="edit-dep" class="dialog dialog-wide" aria-labelledby="edit-dep-title" aria-describedby="edit-dep-sub">
+  <form id="edit-dep-form" novalidate>
+    <div class="dialog-head">
+      <span class="dialog-icon info"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></span>
+      <div class="grow">
+        <h2 id="edit-dep-title">Edit dependency</h2>
+        <p id="edit-dep-sub" class="dialog-sub"></p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" id="edit-dep-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-content dep-grid">
+      <label class="field"><span>Service type</span><select name="category"></select></label>
+      <label class="field"><span>Target IP</span>
+        <input name="target_address" list="inv-ips" class="mono-input" autocomplete="off" spellcheck="false" placeholder="10.0.0.52" aria-describedby="edit-dep-target-error">
+        <span class="field-error hidden" id="edit-dep-target-error"></span></label>
+      <label class="field"><span>Port</span>
+        <input name="port" inputmode="numeric" class="mono-input" placeholder="0" aria-describedby="edit-dep-port-error">
+        <span class="field-error hidden" id="edit-dep-port-error"></span></label>
+      <label class="field span-all"><span>Notes</span><input name="notes" maxlength="500" placeholder="Optional, e.g. primary resolver, read replica…"></label>
+      <p class="span-all dialog-note hidden" id="edit-dep-note"></p>
+      <p class="span-all form-error hidden" id="edit-dep-error" role="alert"></p>
+    </div>
+    <div class="dialog-actions">
+      <span class="dialog-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to save</span>
+      <button type="button" class="btn btn-secondary" id="edit-dep-cancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="edit-dep-save"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Save changes</span></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============================== CONFIRM DIALOG -->
+<dialog id="pw-dlg" class="dialog" aria-labelledby="pw-title" aria-describedby="pw-sub">
+  <form id="pw-form" novalidate>
+    <div class="dialog-head">
+      <span class="dialog-icon info"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg></span>
+      <div class="grow"><h2 id="pw-title">Change password</h2><p id="pw-sub" class="dialog-sub"></p></div>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" id="pw-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-content form-stack">
+      <p class="form-error hidden" id="pw-error" role="alert"></p>
+      <input type="text" name="username" autocomplete="username" class="hidden" tabindex="-1" aria-hidden="true">
+      <label class="field"><span>Current password</span><span class="pw-wrap"><input name="current_password" type="password" required maxlength="128" autocomplete="current-password" spellcheck="false" autocapitalize="none"><button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button></span></label>
+      <label class="field"><span>New password</span><span class="pw-wrap"><input name="new_password" type="password" required maxlength="128" autocomplete="new-password" spellcheck="false" autocapitalize="none" aria-describedby="pw-rule"><button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button></span>
+        <span class="help" id="pw-rule"></span></label>
+      <label class="field"><span>Confirm new password</span><span class="pw-wrap"><input name="confirm_password" type="password" required maxlength="128" autocomplete="new-password" spellcheck="false" autocapitalize="none"><button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button></span></label>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="pw-cancel"><span>Cancel</span></button>
+      <button type="submit" class="btn btn-primary" id="pw-save"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Change password</span></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="st-dlg" class="dialog dialog-wide" aria-labelledby="st-title">
+  <form id="st-form" novalidate>
+    <div class="dialog-head">
+      <span class="dialog-icon info"><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg></span>
+      <div class="grow"><h2 id="st-title">Add service type</h2><p class="dialog-sub" id="st-sub"></p></div>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" id="st-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-content grid-2">
+      <p class="form-error hidden span-2" id="st-error" role="alert"></p>
+      <label class="field"><span>Name <span class="req" aria-hidden="true">*</span></span>
+        <input name="name" required maxlength="24" autocomplete="off" spellcheck="false" class="mono-input" placeholder="MONITORING" aria-describedby="st-name-help st-name-error">
+        <span class="help" id="st-name-help">2-24 letters, digits, dash or underscore. Saved in capitals.</span>
+        <span class="field-error hidden" id="st-name-error"></span></label>
+      <label class="field"><span>Description</span><input name="description" maxlength="200" autocomplete="off" placeholder="What these services do"></label>
+      <fieldset class="field span-2 st-colors"><legend>Colour</legend><div class="swatches" id="st-colors"></div></fieldset>
+      <div class="field span-2">
+        <span class="label-like">Ports</span>
+        <div class="st-ports" id="st-ports" role="list"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="st-port-add"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Add port</span></button>
+        <span class="help">An open port on this list is labelled with this type. A port can belong to one type only.</span>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="st-cancel"><span>Cancel</span></button>
+      <button type="submit" class="btn btn-primary" id="st-save"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Save service type</span></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="scan-sched-dlg" class="dialog dialog-wide" aria-labelledby="scan-sched-title">
+  <form id="scan-sched-form" novalidate>
+    <div class="dialog-head">
+      <span class="dialog-icon info"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span>
+      <div class="grow"><h2 id="scan-sched-title">Scheduled scan</h2>
+        <p class="dialog-sub">The server scans IP blocks automatically, even when nobody is signed in. Used and free counts, last-seen times and open ports stay current.</p></div>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" id="scan-sched-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-content grid-2">
+      <label class="field"><span>Repeat</span>
+        <select id="ss-frequency">
+          <option value="off">Off</option><option value="hourly">Every few hours</option><option value="daily">Daily</option><option value="weekly">Weekly</option>
+        </select></label>
+      <label class="field" id="ss-every-field"><span>Every</span>
+        <select id="ss-every">
+          <option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option>
+          <option value="6">6 hours</option><option value="8">8 hours</option><option value="12">12 hours</option>
+        </select></label>
+      <label class="field" id="ss-weekday-field"><span>On</span>
+        <select id="ss-weekday">
+          <option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option>
+          <option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option>
+        </select></label>
+      <label class="field"><span id="ss-time-label">At</span><input id="ss-time" type="time" required value="01:00"></label>
+      <label class="field"><span>Time zone</span><select id="ss-tz"></select></label>
+      <fieldset class="span-2 ss-blocks" id="ss-blocks-set">
+        <legend class="label-like">IP blocks</legend>
+        <label class="check"><input type="radio" name="ss-which" value="all" checked><span>Every block, including ones added later</span></label>
+        <label class="check"><input type="radio" name="ss-which" value="some"><span>Only these blocks:</span></label>
+        <div class="ss-block-list" id="ss-block-list"></div>
+      </fieldset>
+      <p class="span-2 dialog-note" id="ss-note"></p>
+      <p class="span-2 form-error hidden" id="ss-error" role="alert"></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="scan-sched-cancel"><span>Cancel</span></button>
+      <button type="submit" class="btn btn-primary" id="scan-sched-save"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Save schedule</span></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="import-dlg" class="dialog dialog-wide import-dlg" aria-labelledby="import-title">
+  <form id="import-form" novalidate>
+    <div class="dialog-head">
+      <span class="dialog-icon info"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></span>
+      <div class="grow"><h2 id="import-title">Import hosts from CSV</h2>
+        <p class="dialog-sub">Add hosts from a spreadsheet, or bring back an IPSphere export. Nothing is saved until you press Import.</p></div>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" id="import-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-content">
+      <label class="drop-zone" id="import-drop">
+        <input type="file" id="import-file" accept=".csv,.txt,text/csv" class="visually-hidden">
+        <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
+        <span id="import-file-label"><b>Choose a CSV file</b> or drop it here</span>
+        <span class="muted small">Up to 2 MB · comma, semicolon or tab separated · UTF-8</span>
+      </label>
+      <p class="import-help muted small">Only an <b>ip</b> column is required. Also read: hostname, mac, owner, role, environment, os, status (active, inactive, reserved, decommissioned), description, services (<span class="mono">SSH/22 443/tcp</span>) and uses (<span class="mono">NTP-&gt;10.0.0.1</span>). Empty cells never clear existing values. <button type="button" class="link-btn" id="import-template">Download a template</button></p>
+      <fieldset class="import-mode">
+        <legend class="label-like">Addresses already in the inventory</legend>
+        <label class="check"><input type="radio" name="import-mode" value="update" checked><span>Update them with the file's values</span></label>
+        <label class="check"><input type="radio" name="import-mode" value="skip"><span>Leave them unchanged</span></label>
+      </fieldset>
+      <div id="import-result" aria-live="polite"></div>
+      <p class="form-error hidden" id="import-error" role="alert"></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="import-cancel"><span>Cancel</span></button>
+      <button type="submit" class="btn btn-primary" id="import-run" disabled><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span>Import</span></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="search-dlg" class="dialog palette" aria-label="Search">
+  <div class="palette-input">
+    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="search-input" type="search" autocomplete="off" spellcheck="false" maxlength="100"
+      placeholder="Search IPs, hostnames, MACs, owners, blocks, ports, services…"
+      role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list" aria-label="Search">
+    <kbd class="search-kbd">Esc</kbd>
+  </div>
+  <div class="palette-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <div class="palette-foot muted small"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span>Try an IP, <span class="mono">10.0.10.</span>, a MAC, <span class="mono">port 22</span>, <span class="mono">vlan 20</span> or <span class="mono">postgres</span></span></div>
+</dialog>
+
+<dialog id="bulk-dlg" class="dialog dialog-wide" aria-labelledby="bulk-title" aria-describedby="bulk-sub">
+  <form id="bulk-form" novalidate>
+    <div class="dialog-head">
+      <span class="dialog-icon info"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></span>
+      <div class="grow"><h2 id="bulk-title">Edit hosts</h2>
+        <p class="dialog-sub" id="bulk-sub">Change the same fields on every selected host. Fields left as they are aren't touched.</p></div>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" id="bulk-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-content">
+      <div class="bulk-grid" id="bulk-fields"></div>
+      <p class="dialog-hint-line muted small">Hostname and MAC address are different on every host, so they're edited one host at a time.</p>
+      <p class="form-error hidden" id="bulk-error" role="alert"></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="bulk-cancel"><span>Cancel</span></button>
+      <button type="submit" class="btn btn-primary" id="bulk-apply" disabled><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Apply</span></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="sf-dlg" class="dialog" aria-labelledby="sf-title">
+  <form id="sf-form" novalidate>
+    <div class="dialog-head">
+      <span class="dialog-icon info"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg></span>
+      <div class="grow"><h2 id="sf-title">Save filter</h2><p class="dialog-sub" id="sf-sub"></p></div>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" id="sf-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-content">
+      <label class="field"><span>Name</span><input id="sf-name" maxlength="60" required autocomplete="off" placeholder="e.g. Prod web servers"></label>
+      <label class="check sf-share" id="sf-share-wrap"><input type="checkbox" id="sf-shared"><span>Share with everyone (they can use it, only you or an admin can change it)</span></label>
+      <p class="form-error hidden" id="sf-error" role="alert"></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="sf-cancel"><span>Cancel</span></button>
+      <button type="submit" class="btn btn-primary" id="sf-save"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Save</span></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="user-dlg" class="dialog dialog-wide" aria-labelledby="user-title">
+  <form id="user-form" novalidate>
+    <div class="dialog-head">
+      <span class="dialog-icon info"><svg class="icon" aria-hidden="true"><use href="#i-user-plus"/></svg></span>
+      <div class="grow"><h2 id="user-title">Add user</h2><p class="dialog-sub" id="user-sub"></p></div>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" id="user-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-content grid-2">
+      <p class="form-error hidden span-2" id="user-error" role="alert"></p>
+      <label class="field"><span>Username <span class="req" aria-hidden="true">*</span></span>
+        <input name="username" required maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="none" class="mono-input" aria-describedby="user-username-error">
+        <span class="field-error hidden" id="user-username-error"></span></label>
+      <label class="field"><span>Full name</span><input name="full_name" maxlength="128" autocomplete="off"></label>
+      <label class="field"><span>Role</span>
+        <select name="role"><option value="viewer">Viewer</option><option value="operator">Operator</option><option value="admin">Admin</option></select></label>
+      <label class="check check-field" id="user-active-wrap"><input type="checkbox" name="active"><span>Account is active</span></label>
+      <div class="field span-2" id="user-pw-wrap"><label for="user-password">Temporary password <span class="req" aria-hidden="true">*</span></label>
+        <div class="pw-gen"><input id="user-password" name="password" required maxlength="128" class="mono-input" autocomplete="new-password" spellcheck="false" autocapitalize="none" aria-describedby="user-password-error">
+          <button type="button" class="btn btn-secondary" data-pw-generate="user-password"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>Generate</span></button>
+          <button type="button" class="btn btn-secondary btn-icon tip" data-pw-copy="user-password" data-tip="Copy" aria-label="Copy password"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+        <span class="field-error hidden" id="user-password-error"></span></div>
+      <label class="check span-2" id="user-must-wrap"><input type="checkbox" name="must_change_password" checked><span>Require a new password at first sign-in</span></label>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="user-cancel"><span>Cancel</span></button>
+      <button type="submit" class="btn btn-primary" id="user-save"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Save user</span></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="reset-dlg" class="dialog dialog-wide" aria-labelledby="reset-title" aria-describedby="reset-sub">
+  <form id="reset-form" novalidate>
+    <div class="dialog-head">
+      <span class="dialog-icon info"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg></span>
+      <div class="grow"><h2 id="reset-title">Reset password</h2><p class="dialog-sub" id="reset-sub"></p></div>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" id="reset-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-content form-stack">
+      <div class="field"><label for="reset-password">Temporary password <span class="req" aria-hidden="true">*</span></label>
+        <div class="pw-gen"><input id="reset-password" name="password" required maxlength="128" class="mono-input" autocomplete="new-password" spellcheck="false" autocapitalize="none" aria-describedby="reset-password-error">
+          <button type="button" class="btn btn-secondary" data-pw-generate="reset-password"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>Generate</span></button>
+          <button type="button" class="btn btn-secondary btn-icon tip" data-pw-copy="reset-password" data-tip="Copy" aria-label="Copy password"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+        <span class="field-error hidden" id="reset-password-error"></span></div>
+      <label class="check"><input type="checkbox" name="must_change_password" checked><span>Require a new password at next sign-in</span></label>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="reset-cancel"><span>Cancel</span></button>
+      <button type="submit" class="btn btn-primary" id="reset-save"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg><span>Reset password</span></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm" class="dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+  <form method="dialog">
+    <div class="dialog-head">
+      <span class="dialog-icon"><svg class="icon" aria-hidden="true"><use id="confirm-icon" href="#i-trash"/></svg></span>
+      <div>
+        <h2 id="confirm-title"></h2>
+        <div id="confirm-body" class="dialog-body"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button value="cancel" class="btn btn-secondary" id="confirm-cancel">Cancel</button>
+      <button value="ok" class="btn btn-danger" id="confirm-ok"><svg class="icon" aria-hidden="true"><use id="confirm-ok-icon" href="#i-trash"/></svg><span>Delete</span></button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<div id="viz-tip" class="viz-tip hidden" role="tooltip"></div>
+<script defer src="app.js"></script>
+</body>
+</html>

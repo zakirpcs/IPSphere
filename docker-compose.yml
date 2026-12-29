@@ -1,0 +1,78 @@
+services:
+  db:
+    build: ./db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ipsphere}
+      POSTGRES_USER: ${POSTGRES_USER:-ipsphere}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ipsphere}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-ipsphere}
+      SCAN_MAX_HOSTS: ${SCAN_MAX_HOSTS:-4096}
+      SCAN_CONCURRENCY: ${SCAN_CONCURRENCY:-64}
+      SCAN_TCP_TIMEOUT: ${SCAN_TCP_TIMEOUT:-1.0}
+      SCAN_MAX_RUNNING: ${SCAN_MAX_RUNNING:-4}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}      # empty: a temporary one is written to the backend log
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}    # the frontend serves HTTPS; false only behind a plain-HTTP setup
+      SESSION_HOURS: ${SESSION_HOURS:-8}
+      SESSION_REMEMBER_DAYS: ${SESSION_REMEMBER_DAYS:-30}
+      SESSION_MAX_HOURS: ${SESSION_MAX_HOURS:-24}   # sign in again after this, even if active
+      ACTIVITY_RETENTION_DAYS: ${ACTIVITY_RETENTION_DAYS:-365}   # 0 keeps entries forever
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}   # backups kept on the server; older ones are deleted
+      ARP_TABLE: /host/proc/net/arp
+      ALERT_RETENTION_DAYS: ${ALERT_RETENTION_DAYS:-180}   # alerts older than this are deleted; 0 keeps them
+    volumes:
+      - backups:/app/backups
+      # The server's ARP table, read-only, so scans can record MAC addresses of
+      # devices on the server's own subnets (the container's own table only
+      # lists the Docker network). Remove both lines to turn this off.
+      - /proc/1/net/arp:/host/proc/net/arp:ro
+    # Runs as a non-root user with no Linux capabilities: ping uses ICMP
+    # datagram sockets, and the scanner needs nothing else.
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      # TLS certificate and key: file names inside CERTS_DIR (PEM, key unencrypted).
+      SSL_CERTIFICATE: ${SSL_CERTIFICATE:-ipsphere.crt}
+      SSL_CERTIFICATE_KEY: ${SSL_CERTIFICATE_KEY:-ipsphere.key}
+      # If neither file exists, write a self-signed pair there for CERT_NAMES
+      # (comma-separated names/addresses). Your own files are never overwritten.
+      SELF_SIGNED: ${SELF_SIGNED:-true}
+      CERT_NAMES: ${CERT_NAMES:-localhost}
+      HSTS: ${HSTS:-false}   # true only with a certificate browsers trust
+    volumes:
+      # Certificates stay on the host. Writable only so a self-signed pair can be
+      # created; with your own certificate you may add :ro to the end.
+      - ${CERTS_DIR:-./certs}:/etc/nginx/certs
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      # HTTPS. Plain http:// to the same port is redirected to https://.
+      - "${APP_PORT:-8443}:443"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  backups:

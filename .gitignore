@@ -1,0 +1,26 @@
+# Secrets and per-server settings: never commit
+.env
+*.env
+!.env.example
+!deploy/rhel9/ipsphere.env.example
+
+# TLS certificates and keys (see certs/README.md)
+certs/*
+!certs/README.md
+*.key
+*.pem
+
+# Build output: the offline bundle is rebuilt with tools/build-offline-bundle.sh
+dist/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
